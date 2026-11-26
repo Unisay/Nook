@@ -58,8 +58,13 @@
           src = self;
 
           vendorHash = "sha256-IuPoZG5lw+KScX+7UBwDC9+qRjYKw+egW+1KmJ+JifE=";
+          # Go names the binary after the module path's last element, "Nook".
+          # On a case-insensitive store (the default on macOS) "Nook" and
+          # "nook" are one file and a direct mv refuses, so rename via a
+          # temporary name.
           postInstall = ''
-            mv "$out/bin/Nook" "$out/bin/nook"
+            mv "$out/bin/Nook" "$out/bin/nook.tmp"
+            mv "$out/bin/nook.tmp" "$out/bin/nook"
           '';
 
           ldflags = [
