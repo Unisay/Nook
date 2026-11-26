@@ -124,7 +124,7 @@ func toastLine(msg string, w int) string {
 		return ""
 	}
 	if strings.ContainsAny(msg, "\n\r") {
-		msg = strings.Join(strings.Fields(msg), " ")
+		msg = joinLines(msg)
 	}
 	msg = display.Text(msg)
 	text := truncatePlain(toastStyle(msg).Render(msg), maxPopupW(w))
@@ -135,6 +135,19 @@ func toastLine(msg string, w int) string {
 	}
 	left := (cw - tw) / 2
 	return strings.Repeat(" ", left) + text + strings.Repeat(" ", cw-tw-left)
+}
+
+// joinLines puts the lines of msg on one row, separated by one space. Blank
+// lines and the blanks around each line break go away, but the blanks inside
+// a line stay, so display.Text later shows each tab as one space.
+func joinLines(msg string) string {
+	var parts []string
+	for _, l := range strings.FieldsFunc(msg, func(r rune) bool { return r == '\n' || r == '\r' }) {
+		if l = strings.TrimSpace(l); l != "" {
+			parts = append(parts, l)
+		}
+	}
+	return strings.Join(parts, " ")
 }
 
 // overlayAt overlays block (rows separated by \n) on base starting at

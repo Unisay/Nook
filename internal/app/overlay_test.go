@@ -82,3 +82,17 @@ func TestToastStyleByMessage(t *testing.T) {
 		}
 	}
 }
+
+func TestToastKeepsTabsOnMultilineMessages(t *testing.T) {
+	cases := map[string]string{
+		"A\t\tB\nC":         "A  B C",
+		"one\r\ntwo\rthree": "one two three",
+		" a \n\n\t b ":      "a b",
+	}
+	for msg, want := range cases {
+		got := strings.TrimSpace(ansi.Strip(toastLine(msg, 80)))
+		if got != want {
+			t.Errorf("toastLine(%q) = %q, want %q", msg, got, want)
+		}
+	}
+}
